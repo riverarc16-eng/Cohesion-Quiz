@@ -70,12 +70,102 @@ export default function CohesionQuiz() {
   const points = sectionScores.map((v,i)=> toPoint(v,i));
   const polygonPoints = points.map(p=>`${p.x},${p.y}`).join(" ");
 
-  const generatePDF = () => {
-    const svg = svgRef.current?.outerHTML || "";
-    const win = window.open("");
-    win.document.write(`<h1>Report</h1>${svg}`);
-    win.print();
-  };
+// 📄 REPLACE your generatePDF function with this improved version
+
+const generatePDF = () => {
+  const svgContent = svgRef.current?.outerHTML || "";
+
+  // Build narrative insights
+  const summaries = sectionScores.map(s => {
+    if (s < 4) return `<p><strong>${sections[sectionScores.indexOf(s)].name}:</strong> Lower range suggests potential distance or under-engagement in this domain.</p>`;
+    if (s > 6) return `<p><strong>${sections[sectionScores.indexOf(s)].name}:</strong> Elevated range suggests possible over-involvement or enmeshment tendencies.</p>`;
+    return `<p><strong>${sections[sectionScores.indexOf(s)].name}:</strong> Balanced functioning in this area.</p>`;
+  }).join("");
+
+  // Overall interpretation
+  let overallText = "";
+  if (overallAvg < 4) {
+    overallText = "Overall pattern suggests relational distance or under-connection across multiple domains.";
+  } else if (overallAvg > 6) {
+    overallText = "Overall pattern suggests high fusion or possible enmeshment across domains.";
+  } else {
+    overallText = "Overall pattern falls within a balanced, flexible range of connection and individuality.";
+  }
+
+  const html = `
+    <html>
+    <head>
+      <title>Cohesion Spectrum Report</title>
+      <style>
+        body { font-family: Arial; line-height: 1.5; padding: 20px; }
+        h1 { margin-bottom: 10px; }
+        h2 { margin-top: 20px; }
+        hr { margin: 20px 0; }
+      </style>
+    </head>
+    <body>
+
+      <h1>Cohesion Spectrum Assessment Report</h1>
+
+      <h2>Overall Score</h2>
+      <p><strong>${overallAvg.toFixed(2)}</strong></p>
+      <p>${overallText}</p>
+
+      <hr/>
+
+      <h2>Relationship Profile Visualization</h2>
+      ${svgContent}
+
+      <p><strong>Legend:</strong></p>
+      <p>Green shape = Your profile</p>
+      <p>Blue range = Healthy balance zone (4–6)</p>
+
+      <hr/>
+
+      <h2>Domain Insights</h2>
+      ${summaries}
+
+      <hr/>
+
+      <h2>Flagged Areas</h2>
+      ${flags.length
+        ? flags.map(f => `<p>${f}</p>`).join("")
+        : "<p>No significant risks detected. Functioning appears balanced.</p>"
+      }
+
+      <hr/>
+
+      <h2>Identity Erosion Risk</h2>
+      <p>${erosionScore} responses in high-risk range (7–8).</p>
+      <p>
+        Higher scores here may indicate a tendency toward identity loss within the relationship,
+        where personal needs, preferences, or independence may be overshadowed by the partnership.
+      </p>
+
+      <hr/>
+
+      <h2>Summary Interpretation</h2>
+      <p>
+        This assessment reflects patterns of connection, independence, and identity balance.
+        Healthy relationships typically demonstrate flexibility — allowing both closeness and
+        autonomy depending on situational needs.
+      </p>
+
+      <p>
+        Consider using this profile as a reflective tool rather than a fixed diagnosis.
+        Areas outside the balanced range highlight opportunities for awareness,
+        communication, and potential growth.
+      </p>
+
+    </body>
+    </html>
+  `;
+
+  const win = window.open("", "_blank");
+  win.document.write(html);
+  win.document.close();
+  win.print();
+};
 
   return (
     <div style={{ maxWidth: 600, margin: "auto" }}>
